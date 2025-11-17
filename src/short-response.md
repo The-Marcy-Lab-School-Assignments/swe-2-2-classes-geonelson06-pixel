@@ -16,7 +16,13 @@ With OOP in JavaScript, it's possible to use factory functions to achieve encaps
 How would you explain to a budding developer what the drawbacks of using factory functions are and why it is better to use classes instead?
 
 ## Response 1
+Factory functions are an easy way to make objects in JavaScript and can hide data using closures. But they have some downsides compared to classes.
 
+The main problem is that every time you make a new object, the methods are recreated for that object, which wastes memory. Classes fix this because methods are shared through the prototype, making them more efficient.
+
+Another issue is that factory functions don’t work well with inheritance or instanceof, which makes it harder to organize and extend code. Classes make this easier by having built-in support for inheritance.
+
+Overall, factory functions are fine for small or simple objects, but classes are better for bigger programs since they are more efficient, easier to read, and support inheritance by default.
 
 ---
 
@@ -25,7 +31,30 @@ How would you explain to a budding developer what the drawbacks of using factory
 Explain what factors you should consider when deciding to make a property/method private? Provide an example to support your response.
 
 ## Response 2
+You should make a property or method private when you want to protect important data or control how it’s changed. Private properties stop outside code from directly editing values that could break how your class works.
 
+For example, a BankAccount class should keep its balance private so no one can change it directly:
+```
+class BankAccount {
+  #balance;
+  constructor(initialBalance = 0) {
+    this.#balance = initialBalance;
+  }
+  deposit(amount) {
+    if (amount > 0) this.#balance += amount;
+    return this.#balance;
+  }
+  withdraw(amount) {
+    if (amount > 0 && amount <= this.#balance) this.#balance -= amount;
+    return this.#balance;
+  }
+  getBalance() {
+    return this.#balance;
+  }
+}
+```
+
+Here, #balance can only be changed through the deposit and withdraw methods, which keeps the data safe and consistent.
 
 ---
 
@@ -34,6 +63,36 @@ Explain what factors you should consider when deciding to make a property/method
 Explain what factors you should consider when deciding to make a property/method static? Provide an example to support your response.
 
 ## Response 3
+Make a property or method static when it belongs to the class as a whole, not to any one object. Static properties and methods are shared by all objects made from that class.
+
+For example, in a BankAccount class, you might want to track how much money all accounts have together:
+```
+class BankAccount {
+  static totalHoldings = 0;
+  #balance;
+  constructor(initialBalance = 0) {
+    this.#balance = initialBalance;
+    BankAccount.totalHoldings += initialBalance;
+  }
+  deposit(amount) {
+    if (amount > 0) {
+      this.#balance += amount;
+      BankAccount.totalHoldings += amount;
+    }
+  }
+  withdraw(amount) {
+    if (amount > 0 && amount <= this.#balance) {
+      this.#balance -= amount;
+      BankAccount.totalHoldings -= amount;
+    }
+  }
+  static getTotalHoldings() {
+    return BankAccount.totalHoldings;
+  }
+}
+```
+
+Here, totalHoldings and getTotalHoldings() are static because they track data for all accounts, not just one.
 
 ---
 
@@ -56,3 +115,4 @@ class Vault {
 Identify what the mistake is, explain why it is a problem, and suggest a way to fix it.
 
 ## Response 4
+The logical error in the Vault class is that listSecrets() returns the private #secrets array directly. This allows external code to mutate the array, breaking encapsulation. To fix it, listSecrets() should return a copy of the array using [...this.#secrets]. Additionally, if the intention is to share secrets across all instances, #secrets should be made a static private field instead.
